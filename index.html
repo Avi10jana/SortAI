@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SortAI – Smart Waste Segregation & Circular Economy Companion</title>
+  <meta name="description" content="SortAI is an AI-powered waste segregation and circular economy companion. Classify waste, track your eco-impact, and chat with an AI assistant for sustainable living." />
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body>
+
+<!-- ============ PARTICLE CANVAS ============ -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ============ HEADER ============ -->
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <div class="logo-icon">♻️</div>
+      <div>
+        <div class="logo-text">SortAI</div>
+        <div class="logo-sub">Smart Waste · Circular Economy</div>
+      </div>
+    </a>
+    <div class="header-status">
+      <span class="header-status-dot"></span>
+      <span class="header-status-text">AI Active</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ NAV TABS ============ -->
+<nav class="nav-tabs" role="tablist">
+  <button class="nav-tab active" data-tab="dashboard" id="tab-dashboard" role="tab" aria-selected="true">
+    <span class="tab-icon">📊</span> Eco-Dashboard
+  </button>
+  <button class="nav-tab" data-tab="classifier" id="tab-classifier" role="tab" aria-selected="false">
+    <span class="tab-icon">🔬</span> AI Waste Classifier
+  </button>
+  <button class="nav-tab" data-tab="chatbot" id="tab-chatbot" role="tab" aria-selected="false">
+    <span class="tab-icon">💬</span> AI Waste Chatbot
+  </button>
+  <button class="nav-tab" data-tab="responsible" id="tab-responsible" role="tab" aria-selected="false">
+    <span class="tab-icon">🛡️</span> Responsible AI
+  </button>
+</nav>
+
+<!-- ============ MAIN CONTAINER ============ -->
+<main class="main-container">
+
+  <!-- ===== TAB 1: DASHBOARD ===== -->
+  <section class="tab-content active" id="tab-content-dashboard" role="tabpanel">
+
+    <div class="hero-banner reveal">
+      <div>
+        <div class="hero-title">Track Your <span>Eco-Impact</span> 🌍</div>
+        <p class="hero-sub">Every item you correctly classify and log builds a measurable picture of your contribution to a sustainable future. Powered by AI-driven waste intelligence.</p>
+        <div class="sdg-bar" style="margin-top:1rem;margin-bottom:0">
+          <span class="sdg-badge primary shimmer-badge">♻️ Responsible Consumption & Production</span>
+          <span class="sdg-badge secondary">🌿 Sustainable Cities & Communities</span>
+        </div>
+      </div>
+      <div class="hero-graphic" id="heroGraphic">♻️</div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card green reveal" style="--delay:0.05s">
+        <div class="stat-card-glow"></div>
+        <span class="stat-icon">🗑️</span>
+        <div class="stat-value green" id="stat-items">0</div>
+        <div class="stat-label">Items Classified</div>
+        <div class="stat-change up" id="stat-items-sub">↑ Start sorting to earn eco-points!</div>
+      </div>
+      <div class="stat-card teal reveal" style="--delay:0.1s">
+        <div class="stat-card-glow"></div>
+        <span class="stat-icon">💨</span>
+        <div class="stat-value teal" id="stat-co2">0.0</div>
+        <div class="stat-label">kg CO₂ Avoided</div>
+        <div class="stat-change up" id="stat-co2-sub">↑ Calculated from recycled items</div>
+      </div>
+      <div class="stat-card blue reveal" style="--delay:0.15s">
+        <div class="stat-card-glow"></div>
+        <span class="stat-icon">💧</span>
+        <div class="stat-value blue" id="stat-water">0</div>
+        <div class="stat-label">Litres Water Saved</div>
+        <div class="stat-change neutral" id="stat-water-sub">Drinking water preserved</div>
+      </div>
+      <div class="stat-card orange reveal" style="--delay:0.2s">
+        <div class="stat-card-glow"></div>
+        <span class="stat-icon">⚡</span>
+        <div class="stat-value orange" id="stat-energy">0.0</div>
+        <div class="stat-label">kWh Energy Saved</div>
+        <div class="stat-change up" id="stat-energy-sub">↑ From material reprocessing</div>
+      </div>
+    </div>
+
+    <!-- CHARTS GRID -->
+    <div class="dashboard-grid">
+      <div class="card reveal" style="--delay:0.1s">
+        <div class="card-header">
+          <div class="card-title">Waste Category Breakdown</div>
+          <div class="card-subtitle">Distribution of items logged by type</div>
+        </div>
+        <div class="card-body">
+          <div class="donut-wrap">
+            <div class="donut-canvas-wrap">
+              <canvas id="donutChart" width="160" height="160"></canvas>
+              <div class="donut-center-label">
+                <div class="donut-center-val" id="donut-total">0</div>
+                <div class="donut-center-sub">Total</div>
+              </div>
+            </div>
+            <div class="donut-legend" id="donut-legend">
+              <div class="donut-legend-item"><div class="donut-legend-color" style="background:#4ade80"></div><span class="donut-legend-label">Recyclable</span><span class="donut-legend-val" id="legend-recyclable">0</span></div>
+              <div class="donut-legend-item"><div class="donut-legend-color" style="background:#facc15"></div><span class="donut-legend-label">Organic</span><span class="donut-legend-val" id="legend-organic">0</span></div>
+              <div class="donut-legend-item"><div class="donut-legend-color" style="background:#f87171"></div><span class="donut-legend-label">Hazardous</span><span class="donut-legend-val" id="legend-hazardous">0</span></div>
+              <div class="donut-legend-item"><div class="donut-legend-color" style="background:#a78bfa"></div><span class="donut-legend-label">E-Waste</span><span class="donut-legend-val" id="legend-ewaste">0</span></div>
+              <div class="donut-legend-item"><div class="donut-legend-color" style="background:#64748b"></div><span class="donut-legend-label">Landfill</span><span class="donut-legend-val" id="legend-landfill">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal" style="--delay:0.15s">
+        <div class="card-header">
+          <div class="card-title">Weekly Impact Trend</div>
+          <div class="card-subtitle">CO₂ saved (kg) over the past 7 days</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Goals + Activity Feed -->
+    <div class="dashboard-grid">
+      <div class="card reveal" style="--delay:0.2s">
+        <div class="card-header">
+          <div class="card-title">🎯 Sustainability Goals</div>
+          <div class="card-subtitle">Monthly targets for your eco-journey</div>
+        </div>
+        <div class="card-body">
+          <div class="progress-section">
+            <div class="progress-label">
+              <span class="text-sm text-secondary">Items Classified</span>
+              <span class="text-sm text-green font-bold" id="goal-items-label">0 / 50</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill animated-fill" id="goal-items-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-label">
+              <span class="text-sm text-secondary">CO₂ Avoided (kg)</span>
+              <span class="text-sm text-green font-bold" id="goal-co2-label">0.0 / 10</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill animated-fill" id="goal-co2-fill" style="width:0%;background:linear-gradient(90deg,#2dd4bf,#60a5fa)"></div>
+            </div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-label">
+              <span class="text-sm text-secondary">Water Saved (L)</span>
+              <span class="text-sm text-green font-bold" id="goal-water-label">0 / 500</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill animated-fill" id="goal-water-fill" style="width:0%;background:linear-gradient(90deg,#60a5fa,#a78bfa)"></div>
+            </div>
+          </div>
+          <div class="tip-box">
+            🌟 <strong style="color:var(--green-400)">Tip:</strong> Sort 50 items to unlock the "Eco Champion" badge and avoid the equivalent of driving 20 km in CO₂!
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal" style="--delay:0.25s">
+        <div class="card-header flex justify-between items-center">
+          <div>
+            <div class="card-title">📋 Recent Activity</div>
+            <div class="card-subtitle">Last classified items</div>
+          </div>
+          <button class="btn btn-ghost" onclick="clearLog()" style="font-size:0.75rem;padding:6px 12px">🗑 Clear Log</button>
+        </div>
+        <div class="card-body">
+          <div class="activity-list" id="activityList">
+            <div class="empty-state">
+              <div style="font-size:2.5rem;margin-bottom:8px">📭</div>
+              No items logged yet. Start by classifying waste in the AI Classifier tab!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Impact Counter Band -->
+    <div class="counter-band reveal" style="--delay:0.3s">
+      <div class="counter-band-item">
+        <div class="counter-band-val" data-target="62">0</div>
+        <div class="counter-band-label">Million Tonnes India Waste/Year</div>
+      </div>
+      <div class="counter-band-divider"></div>
+      <div class="counter-band-item">
+        <div class="counter-band-val" data-target="20">0</div>
+        <div class="counter-band-label">% Actually Processed</div>
+      </div>
+      <div class="counter-band-divider"></div>
+      <div class="counter-band-item">
+        <div class="counter-band-val" data-target="16">0</div>
+        <div class="counter-band-label">Waste Items in AI Database</div>
+      </div>
+      <div class="counter-band-divider"></div>
+      <div class="counter-band-item">
+        <div class="counter-band-val" data-target="5">0</div>
+        <div class="counter-band-label">Waste Categories Detected</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== TAB 2: AI WASTE CLASSIFIER ===== -->
+  <section class="tab-content" id="tab-content-classifier" role="tabpanel">
+
+    <div class="section-header reveal">
+      <div class="section-title">🔬 AI <span>Waste Classifier</span></div>
+      <div class="section-desc">Upload an image or pick a common item — our AI-powered analysis classifies it, provides bin guidance, decomposition data, and upcycling suggestions.</div>
+    </div>
+
+    <div class="waste-legend reveal">
+      <div class="legend-item"><div class="legend-dot" style="background:#4ade80;box-shadow:0 0 8px #4ade80"></div>Recyclable (Blue/Green Bin)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#facc15;box-shadow:0 0 8px #facc15"></div>Organic / Compost (Brown Bin)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f87171;box-shadow:0 0 8px #f87171"></div>Hazardous (Red Bin)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#a78bfa;box-shadow:0 0 8px #a78bfa"></div>E-Waste (Special Drop-off)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#64748b;box-shadow:0 0 8px #64748b"></div>Landfill (Black/Grey Bin)</div>
+    </div>
+
+    <div class="classifier-grid">
+      <div class="flex flex-col gap-2">
+        <div class="upload-zone reveal" id="uploadZone" onclick="document.getElementById('fileInput').click()"
+             ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <div class="upload-ripple" id="uploadRipple"></div>
+          <span class="upload-icon" id="uploadIcon">📷</span>
+          <div class="upload-title">Drop an image or click to upload</div>
+          <div class="upload-sub">Supports JPG, PNG, WEBP — AI will analyze the waste item</div>
+          <input type="file" id="fileInput" accept="image/*" onchange="handleFileUpload(event)" />
+          <div id="imagePreviewWrap" class="hidden" style="margin-top:1rem">
+            <img id="imagePreview" style="max-width:100%;max-height:180px;border-radius:var(--radius-md);object-fit:cover;border:1px solid var(--border-glass)" alt="Uploaded waste item" />
+          </div>
+        </div>
+
+        <div class="card reveal" style="--delay:0.1s">
+          <div class="card-header">
+            <div class="card-title">🎯 Quick Item Picker</div>
+            <div class="card-subtitle">Select a common waste item for instant AI analysis</div>
+          </div>
+          <div class="card-body">
+            <div class="quick-items" id="quickItems">
+              <button class="quick-item" onclick="classifyItem('plastic-bottle')">🍶 Plastic Bottle</button>
+              <button class="quick-item" onclick="classifyItem('cardboard-box')">📦 Cardboard Box</button>
+              <button class="quick-item" onclick="classifyItem('banana-peel')">🍌 Banana Peel</button>
+              <button class="quick-item" onclick="classifyItem('battery')">🔋 Battery</button>
+              <button class="quick-item" onclick="classifyItem('old-phone')">📱 Old Smartphone</button>
+              <button class="quick-item" onclick="classifyItem('glass-jar')">🫙 Glass Jar</button>
+              <button class="quick-item" onclick="classifyItem('medicine-strip')">💊 Medicine Strip</button>
+              <button class="quick-item" onclick="classifyItem('aluminium-can')">🥫 Aluminium Can</button>
+              <button class="quick-item" onclick="classifyItem('food-wrapper')">🍬 Chip Wrapper</button>
+              <button class="quick-item" onclick="classifyItem('newspaper')">📰 Newspaper</button>
+              <button class="quick-item" onclick="classifyItem('coffee-grounds')">☕ Coffee Grounds</button>
+              <button class="quick-item" onclick="classifyItem('lightbulb')">💡 CFL Bulb</button>
+              <button class="quick-item" onclick="classifyItem('paint-can')">🪣 Paint Can</button>
+              <button class="quick-item" onclick="classifyItem('broken-glass')">🪟 Broken Glass</button>
+              <button class="quick-item" onclick="classifyItem('eggshell')">🥚 Eggshell</button>
+              <button class="quick-item" onclick="classifyItem('laptop')">💻 Old Laptop</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-panel" id="resultPanel">
+        <div class="result-empty" id="resultEmpty">
+          <div class="scan-animation">
+            <div class="scan-ring"></div>
+            <div class="scan-ring" style="animation-delay:0.5s"></div>
+            <div class="scan-ring" style="animation-delay:1s"></div>
+            <div style="font-size:2.5rem;position:relative;z-index:1">🔍</div>
+          </div>
+          <div style="font-size:1rem;color:var(--text-secondary);font-weight:600;margin-top:1rem">Awaiting Analysis</div>
+          <div style="font-size:0.8rem;color:var(--text-muted)">Upload an image or select an item to begin</div>
+        </div>
+        <div id="resultContent" class="hidden"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== TAB 3: AI WASTE CHATBOT ===== -->
+  <section class="tab-content" id="tab-content-chatbot" role="tabpanel">
+
+    <div class="section-header reveal">
+      <div class="section-title">💬 AI <span>Waste Chatbot</span></div>
+      <div class="section-desc">Ask questions about waste management, recycling rules, and sustainability policies. Powered by Retrieval-Augmented Generation (RAG) over an Indian municipal policy knowledge base.</div>
+    </div>
+
+    <div class="chatbot-layout">
+      <div class="chat-window reveal">
+        <div class="chat-header">
+          <div class="chat-avatar">🤖</div>
+          <div>
+            <div class="chat-agent-name">WasteBot — Waste Policy Assistant</div>
+            <div class="chat-agent-status">
+              <span class="status-dot"></span>
+              Online · RAG Knowledge Base Active
+            </div>
+          </div>
+          <div style="margin-left:auto">
+            <span class="badge-pill" style="font-size:0.65rem">🤖 AI Assistant</span>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="message bot">
+            <div class="message-avatar">🤖</div>
+            <div>
+              <div class="message-bubble">
+                👋 Hello! I'm <strong>WasteBot</strong>, your AI assistant for waste management and sustainability queries.<br><br>
+                I'm powered by <strong>RAG (Retrieval-Augmented Generation)</strong>, trained on the <em>Solid Waste Management Rules, 2016</em> and municipal waste policies.<br><br>
+                Ask me about waste segregation, recycling rules, composting, or sustainability impact!
+                <div class="message-sources">
+                  <span class="source-chip">📄 SWM Rules, 2016</span>
+                  <span class="source-chip">📄 CPCB Guidelines</span>
+                  <span class="source-chip">📄 Municipal Policy DB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chatInput" placeholder="Ask about waste management, recycling rules, composting..." rows="1"
+            onkeydown="handleChatKey(event)" oninput="autoResizeTextarea(this)"></textarea>
+          <button class="chat-send-btn" id="chatSendBtn" onclick="sendMessage()" title="Send message">➤</button>
+        </div>
+      </div>
+
+      <div class="rag-sidebar">
+        <div class="rag-card reveal" style="--delay:0.05s">
+          <div class="rag-title">💡 Quick Questions</div>
+          <button class="quick-question" onclick="askQuestion('What is the difference between dry waste and wet waste?')">What is dry waste vs wet waste?</button>
+          <button class="quick-question" onclick="askQuestion('How should I dispose of old batteries in India?')">How to dispose old batteries?</button>
+          <button class="quick-question" onclick="askQuestion('What are the Solid Waste Management Rules 2016?')">SWM Rules 2016 summary?</button>
+          <button class="quick-question" onclick="askQuestion('Can I compost food waste at home?')">Can I compost food waste?</button>
+          <button class="quick-question" onclick="askQuestion('What happens to plastic waste in India?')">Plastic waste in India?</button>
+          <button class="quick-question" onclick="askQuestion('How can AI help in waste management?')">How can AI help in waste management?</button>
+          <button class="quick-question" onclick="askQuestion('What is extended producer responsibility?')">What is EPR?</button>
+        </div>
+
+        <div class="rag-card reveal" style="--delay:0.1s">
+          <div class="rag-title">📚 Knowledge Base Sources</div>
+          <div class="knowledge-item">📄 Solid Waste Mgmt Rules, 2016 — MoEF&CC</div>
+          <div class="knowledge-item">📄 CPCB Municipal Waste Guidelines</div>
+          <div class="knowledge-item">📄 Plastic Waste Mgmt Rules, 2022</div>
+          <div class="knowledge-item">📄 E-Waste Mgmt Rules, 2022</div>
+          <div class="knowledge-item">📄 Bio-Medical Waste Rules, 2016</div>
+          <div class="knowledge-item">📄 BBMP/ULB Segregation Guidelines</div>
+        </div>
+
+        <div class="rag-card reveal" style="--delay:0.15s">
+          <div class="rag-title">🔧 RAG Pipeline</div>
+          <div class="rag-pipeline">
+            <div class="pipeline-step" style="--c:#4ade80"><span class="pipeline-num">1</span><span>Query → Tokenized</span></div>
+            <div class="pipeline-arrow">↓</div>
+            <div class="pipeline-step" style="--c:#2dd4bf"><span class="pipeline-num">2</span><span>Retrieve → Top-K Chunks</span></div>
+            <div class="pipeline-arrow">↓</div>
+            <div class="pipeline-step" style="--c:#60a5fa"><span class="pipeline-num">3</span><span>Augment → Inject Context</span></div>
+            <div class="pipeline-arrow">↓</div>
+            <div class="pipeline-step" style="--c:#a78bfa"><span class="pipeline-num">4</span><span>Generate → Gemini AI</span></div>
+            <div class="pipeline-arrow">↓</div>
+            <div class="pipeline-step" style="--c:#facc15"><span class="pipeline-num">5</span><span>Cite → Source Docs</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== TAB 4: RESPONSIBLE AI ===== -->
+  <section class="tab-content" id="tab-content-responsible" role="tabpanel">
+
+    <div class="section-header reveal">
+      <div class="section-title">🛡️ <span>Responsible AI</span> Considerations</div>
+      <div class="section-desc">SortAI is built on the four pillars of responsible AI — ensuring our solution is fair, transparent, ethical, and privacy-first.</div>
+    </div>
+
+    <div class="rai-grid">
+      <div class="rai-card fairness reveal" style="--delay:0.05s">
+        <div class="rai-icon-wrap fairness-glow"><span class="rai-icon">⚖️</span></div>
+        <div class="rai-title">Fairness</div>
+        <p class="rai-desc">SortAI ensures equitable waste management guidance regardless of geographic location, socio-economic status, or language preference.</p>
+        <ul class="rai-points">
+          <li><span class="point-dot"></span>No bias toward urban vs. rural waste systems — includes village-level composting</li>
+          <li><span class="point-dot"></span>Classification data covers materials common across India, not just metro cities</li>
+          <li><span class="point-dot"></span>Free, open-access tool requiring no registration or personal data</li>
+          <li><span class="point-dot"></span>Multilingual extension planned for Hindi, Tamil, Bengali regional access</li>
+        </ul>
+      </div>
+
+      <div class="rai-card transparency reveal" style="--delay:0.1s">
+        <div class="rai-icon-wrap transparency-glow"><span class="rai-icon">🔍</span></div>
+        <div class="rai-title">Transparency</div>
+        <p class="rai-desc">Every AI decision in SortAI is explainable — users see WHY an item was classified a certain way, not just what category it belongs to.</p>
+        <ul class="rai-points">
+          <li><span class="point-dot"></span>AI reasoning section shown for every classification result</li>
+          <li><span class="point-dot"></span>RAG chatbot cites source documents (SWM Rules, CPCB, EPR policy)</li>
+          <li><span class="point-dot"></span>Confidence scores displayed alongside every prediction</li>
+          <li><span class="point-dot"></span>Model architecture (Gemini AI + RAG pipeline) is documented publicly</li>
+        </ul>
+      </div>
+
+      <div class="rai-card ethics reveal" style="--delay:0.15s">
+        <div class="rai-icon-wrap ethics-glow"><span class="rai-icon">🤝</span></div>
+        <div class="rai-title">Ethics</div>
+        <p class="rai-desc">SortAI is designed to empower, not manipulate. It never uses dark patterns, misleading outputs, or exploitative engagement mechanisms.</p>
+        <ul class="rai-points">
+          <li><span class="point-dot"></span>No advertisements or third-party monetization of eco-data</li>
+          <li><span class="point-dot"></span>Does not overstate environmental impact to manipulate user emotion</li>
+          <li><span class="point-dot"></span>Gamification used for education, not addiction (no fake streaks)</li>
+          <li><span class="point-dot"></span>Hazardous waste flagged with urgent, clear safety warnings</li>
+        </ul>
+      </div>
+
+      <div class="rai-card privacy reveal" style="--delay:0.2s">
+        <div class="rai-icon-wrap privacy-glow"><span class="rai-icon">🔒</span></div>
+        <div class="rai-title">Privacy</div>
+        <p class="rai-desc">User data never leaves their device. All processing is done locally in the browser — no images, logs, or personal information are transmitted.</p>
+        <ul class="rai-points">
+          <li><span class="point-dot"></span>All classification runs client-side — no image data sent to server</li>
+          <li><span class="point-dot"></span>Eco-log stored in browser LocalStorage, fully under user control</li>
+          <li><span class="point-dot"></span>No account required — completely anonymous usage</li>
+          <li><span class="point-dot"></span>Clear log / delete all functionality available at any time</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- AI Lifecycle Timeline -->
+    <div class="card reveal mb-3" style="--delay:0.25s">
+      <div class="card-header">
+        <div class="card-title">🔄 SortAI Responsible AI Lifecycle</div>
+        <div class="card-subtitle">Responsible AI principles embedded at every stage</div>
+      </div>
+      <div class="card-body">
+        <div class="lifecycle-timeline">
+          <div class="lifecycle-step">
+            <div class="lifecycle-dot" style="background:var(--green-400)"></div>
+            <div class="lifecycle-content">
+              <div class="lifecycle-title" style="color:var(--green-400)">🎯 Design</div>
+              <div class="lifecycle-desc">Sustainability-first design thinking. Problem defined through community lens, not technology first.</div>
+            </div>
+          </div>
+          <div class="lifecycle-step">
+            <div class="lifecycle-dot" style="background:var(--blue-400)"></div>
+            <div class="lifecycle-content">
+              <div class="lifecycle-title" style="color:var(--blue-400)">🏗️ Build</div>
+              <div class="lifecycle-desc">Gemini AI selected for powerful, accessible AI. RAG grounded in verifiable policy sources.</div>
+            </div>
+          </div>
+          <div class="lifecycle-step">
+            <div class="lifecycle-dot" style="background:var(--teal-400)"></div>
+            <div class="lifecycle-content">
+              <div class="lifecycle-title" style="color:var(--teal-400)">🧪 Test</div>
+              <div class="lifecycle-desc">Edge cases tested for all waste types. Hazardous items verified for safety-first responses.</div>
+            </div>
+          </div>
+          <div class="lifecycle-step">
+            <div class="lifecycle-dot" style="background:var(--purple-400)"></div>
+            <div class="lifecycle-content">
+              <div class="lifecycle-title" style="color:var(--purple-400)">🚀 Deploy</div>
+              <div class="lifecycle-desc">Browser-only deployment ensures zero data collection. User retains full control.</div>
+            </div>
+          </div>
+          <div class="lifecycle-step">
+            <div class="lifecycle-dot" style="background:var(--orange-400)"></div>
+            <div class="lifecycle-content">
+              <div class="lifecycle-title" style="color:var(--orange-400)">📈 Monitor</div>
+              <div class="lifecycle-desc">Community feedback loops planned. Monthly review of policy database for accuracy.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ============ TOAST CONTAINER ============ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============ PARTICLE BURST CONTAINER ============ -->
+<div id="particleBurst"></div>
+
+<script src="app.js?v=6"></script>
+</body>
+</html>
