@@ -56,8 +56,8 @@ You can launch the dashboard instantly in any browser by running a simple local 
 
 1.  **Clone the Repository:**
     ```bash
-    git clone https://github.com/Avi10jana/SortAI-1M1B-Internship.git
-    cd SortAI-1M1B-Internship
+    git clone https://github.com/Avi10jana/SortAI.git
+    cd SortAI
     ```
 2.  **Start a Python Local Server:**
     ```bash
